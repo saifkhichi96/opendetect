@@ -196,7 +196,10 @@ def provider_options_for(
             {
                 # Enable TF32 for tensor cores when mixed_precision requested (widely beneficial on Ampere+)
                 "use_tf32": 1 if mixed_precision else 0,
-                "cudnn_conv_algo_search": "EXHAUSTIVE",
+                # The exhaustive search fails on some GPUs with little free memory (cuDNN engine
+                # selection); DEFAULT is the safe choice there.
+                "cudnn_conv_algo_search": os.environ.get("OPENDETECT_CUDNN_SEARCH", "EXHAUSTIVE"),
+                "cudnn_conv_use_max_workspace": os.environ.get("OPENDETECT_CUDNN_MAX_WORKSPACE", "1"),
                 "do_copy_in_default_stream": True,
                 # Leave gpu_mem_limit unset so ORT auto-manages
             },
